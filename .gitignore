@@ -2,10 +2,10 @@ __pycache__/
 *py[cod]
 *$py.class
 
-instruction/
-*manual.aux
-*manual.fdb_latexmk
-*manual.fls
-*manual.log
-*manual.out
-*manual.synctex.gz
+instruction/manual.aux
+instruction/manual.aux
+instruction/manual.fdb_latexmk
+instruction/manual.fls
+instruction/manual.log
+instruction/manual.out
+instruction/manual.synctex.gz

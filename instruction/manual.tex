@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{commentColor}{rgb}{0,0.6,0}
+\definecolor{numberColor}{rgb}{0.5,0.5,0.5}
+\definecolor{stringColor}{rgb}{0.58,0,0.82}
+\definecolor{backColor}{rgb}{0.97,0.97,0.97}
+
+\lstdefinestyle{myStyle}{
+    language = Python,
+    backgroundcolor=\color{backColor},   
+    commentstyle=\color{commentColor},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{numberColor},
+    stringstyle=\color{stringColor},
+    basicstyle=\slshape\small,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,
+    keepspaces=true,
+    %numbers=left,
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=true,                  
+    tabsize=2
+}
+\title{\textbf{FEM-PR}\\finite element framework for learning and developing
+        nonlinear structural analysis and computational mechanics}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Description}
+
+The framework is structured around two principal classes (up to date):
+
+\begin{itemize}
+    \item \textbf{Domain}: contains the model's objects, organised by type (nodes, materials, sections,
+    beam integrations, geometric transformations and elements);
+
+    \item \textbf{Model}: it's a child class of the domain,
+    provides a simple sintax for adding instances and registering them to the domain. 
+\end{itemize}
+
+For each type of object, the model provides a method to add the instance to the domain:
+
+\begin{lstlisting}[style=myStyle]
+<model instance> = Model()
+
+<model instance>.node(<nodeID>, <x coord>, <y coord>)
+
+<model instance>.material(<materialType>, <materialID>, *args, **kwargs)
+
+<model instance>.section(<sectionType>, <sectionID>, *args, **kwargs)
+
+<model instance>.beamIntegration(<integrationType>, <beamIntegrationID>, *args, **kwargs)
+
+<model instance>.geomTransf(<trasfType>, <transfID>, *args, **kwargs)
+\end{lstlisting}
+
+Each construction method creates an instance object, adds it to the \textit{Domain} and returns it.
+It's not necessary to create a variable to hold the instance, since it is automatically added to the
+\textit{Domain}; however, whithin this framework, doing so may prove useful in any context.
+For example, it's equivalent the sintax
+\begin{lstlisting}[style=myStyle]
+<model instance>.node("A", 0.0, 0.0)
+\end{lstlisting}
+and
+\begin{lstlisting}[style=myStyle]
+oNode = <model instance>.node("A", 0.0, 0.0)
+\end{lstlisting}
+but in the second one, the user can easily check the node state during the analysis.\vspace{10pt}\\
+Some objects are defined as prototypes in the \textit{Domain}; when another object needs to use them,
+a copy is created form the prototype, so the state remains indipendent and is not shared by multiple
+object (such as history variables in nonlinear materials).
+
+\section*{Node class}
+the basic attributes in the node class are the node ID and the coordinates.
+In addition, each instance of the node object contains a data class called \textit{nodeState},
+which, in static analysis contains the nodal displacement, while in dynamic analysis it contains
+the nodal displacement, velocity and acceleration, in both trial and committed state.
+
+\end{document}
