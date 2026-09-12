@@ -90,4 +90,27 @@ In addition, each instance of the node object contains a data class called \text
 which, in static analysis contains the nodal displacement, while in dynamic analysis it contains
 the nodal displacement, velocity and acceleration, in both trial and committed state.
 
+Whithin this framework, at the structure level the node is the only object that stores its
+state during the analysis. Any other information can be derived from the state of the nodes in
+the structure.
+\subsection*{Attributes}
+\begin{lstlisting}[style = myStyle]
+nodeID (int|str)
+Coords (floats)
+DofIDs (int)
+NodeState (dataclass)
+\end{lstlisting}
+
+\subsection*{Methods}
+\begin{lstlisting}[style = myStyle]
+getCoords()
+setDofIDs()
+getDofIDs()
+getDisp()
+\end{lstlisting}
+Once the model is finalized, the \textsl{Numberer Object} loops through all nodes and assign an index to each degree
+of freedom, using the \textsl{setDofIDs()} method, in order to build stiffness matrix, force vector and
+displacement vector.\\
+The \textsl{getDisp()} method is called by elements during the element state determination to calculate the
+element deformations.
 \end{document}

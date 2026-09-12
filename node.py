@@ -72,7 +72,7 @@ class Node:
     reactions: dict = field(default_factory=dict)
     constraints: dict = field(default_factory=dict)
     '''
-    def getCoord(self) -> tuple[float, float]:
+    def getCoords(self) -> tuple[float, float]:
         return (self.x, self.y)
 
     def setDofIDs(self,DofIDs: list) -> None:
