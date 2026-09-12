@@ -39,7 +39,7 @@ class Model(Domain):
         node = Node(id, x, y)
         self.addNode(node)
         return node
-        
+    
 
     def material(self, materialType: str, *args, **kwargs):
         if materialType == "elastic":
@@ -49,6 +49,7 @@ class Model(Domain):
 
         raise ValueError(f"Unknown material type {materialType!r}")
 
+
     def section(self, sectionType: str, *args, **kwargs):
         if sectionType == "elasticSection":
             return self.addElasticSection(*args, **kwargs)
@@ -56,6 +57,7 @@ class Model(Domain):
             return self.addAggregator(*args, **kwargs)
 
         raise ValueError(f"Unknown section type {sectionType!r}")
+
     
     def beamIntegration(self, integrationType: str, *args, **kwargs):
         if integrationType == "lobatto":
@@ -64,12 +66,14 @@ class Model(Domain):
             return self.addGaussLegendre(*args, **kwargs)
         
         raise ValueError(f"Unknown integration type {integrationType!r}")
+
     
     def geomTransf(self, geomTransfType: str, *args, **kwargs):
         if geomTransfType == "linear":
             return self.addLinearGeomTransf(*args, **kwargs)
         
         raise ValueError(f"Unknown geometric tranformation {geomTransfType!r}")
+
 
     def element(self, elementType: str, *args, **kwargs):
         if elementType == "dispBeamColumn":

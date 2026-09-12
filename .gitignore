@@ -1,3 +1,11 @@
 __pycache__/
 *py[cod]
 *$py.class
+
+instruction/
+*manual.aux
+*manual.fdb_latexmk
+*manual.fls
+*manual.log
+*manual.out
+*manual.synctex.gz

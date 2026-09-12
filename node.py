@@ -60,7 +60,7 @@ class Node:
     x: float
     y: float
     
-    DOFs: list = field(default_factory=list)
+    DofIDs: list = field(default_factory=list)
     state: NodeState = field(default_factory=NodeState)
     '''
     STATE (trial and committed state):
@@ -74,9 +74,16 @@ class Node:
     '''
     def getCoord(self) -> tuple[float, float]:
         return (self.x, self.y)
+
+    def setDofIDs(self,DofIDs: list) -> None:
+        '''
+        When the model is initialized, the Numberer sets
+        degrees of freedom index in order to fill the stiffness matrix
+        '''
+        self.DofIDs = DofIDs
     
     def getDofIDs(self) -> list:
-        return self.DOFs
+        return self.DofIDs
     
     def getDisp(self) -> ndarray:
         return self.state.disp
@@ -86,7 +93,7 @@ class Node:
             "id": self.id,
             "x": self.x,
             "y": self.y,
-            "DOFs": self.DOFs,
+            "DOFs": self.DofIDs,
             "state": self.state.toDict(),
         }
     
@@ -96,6 +103,6 @@ class Node:
             id = data["id"],
             x  = data["x"],
             y = data["y"],
-            DOFs=data.get("DOFs", []),
+            DofIDs=data.get("DofIDs", []),
             state=NodeState.fromDict(data.get("state", {})),
         )
