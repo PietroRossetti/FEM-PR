@@ -68,17 +68,17 @@ class Node:
     vel, acc...
     '''
 
-    '''
-    reactions: dict = field(default_factory=dict)
-    constraints: dict = field(default_factory=dict)
-    '''
+    
+    #reactions: dict = field(default_factory=dict)
+    #constraints: dict = field(default_factory=dict)
+    
     def getCoords(self) -> tuple[float, float]:
         return (self.x, self.y)
 
     def setDofIDs(self,DofIDs: list) -> None:
         '''
         When the model is initialized, the Numberer sets
-        degrees of freedom index in order to fill the stiffness matrix
+        degrees of freedom index in order to fill the structure stiffness matrix
         '''
         self.DofIDs = DofIDs
     
@@ -93,7 +93,7 @@ class Node:
             "id": self.id,
             "x": self.x,
             "y": self.y,
-            "DOFs": self.DofIDs,
+            "DofIDs": self.DofIDs,
             "state": self.state.toDict(),
         }
     

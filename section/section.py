@@ -29,6 +29,20 @@ class Section(ABC):
     #       SECTION STATE DETERMINATION - end
     # -----------------------------------------------------
 
+    # ----------------------------------------------------------------------------------------------
+    #           State Management
+    #           called by Element
+    # ----------------------------------------------------------------------------------------------
+    @abstractmethod
+    def commit(self) -> None:
+        '''store the trial state as converged state (after a converged step)'''
+        ...
+
+    @abstractmethod
+    def revert(self) -> None:
+        '''restore the last converged state (after a diverged step)'''
+        ...
+
     @abstractmethod
     def getCopy(self):
         ...

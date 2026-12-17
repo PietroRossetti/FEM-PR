@@ -42,8 +42,9 @@ class Domain:
     def addElement(self, element) -> None:
         self._add(self.elements, element, "element")
 
-
-
+    # ----------------------------------------------------------------------------------------------
+    #           Getter methods for several types of object
+    # ----------------------------------------------------------------------------------------------
     def getNode(self, id: int | str) -> Node:
         return self._get(self.nodes, id, "node")
 
@@ -84,6 +85,27 @@ class Domain:
     
     
 
+    # ----------------------------------------------------------------------------------------------
+    #           State Management: commit and revert node and material state 
+    #           called by Solver
+    # ----------------------------------------------------------------------------------------------
+    def commit(self) -> None:
+        '''after a converged step: trial state -> committed state for all nodes and elements'''
+        for node in self.nodes.values():
+            node.state.commit()
+        for element in self.elements.values():
+            element.commit()
+
+    def revert(self) -> None:
+        '''after a diverged step: restore the last committed state for all nodes and elements'''
+        for node in self.nodes.values():
+            node.state.revert()
+        for element in self.elements.values():
+            element.revert()
+
+    # ----------------------------------------------------------------------------------------------
+    #           Utilities
+    # ----------------------------------------------------------------------------------------------
     def _add(self, objects: dict, obj, objectType: str) -> None:
         if obj.id in objects:
             raise ValueError(f"Domain already contains {objectType} with id {obj.id!r}")

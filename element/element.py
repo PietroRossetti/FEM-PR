@@ -44,7 +44,21 @@ class Element(ABC):
     @abstractmethod
     def getElementStiffness(self) -> ndarray:
         ...
-    
+
     @abstractmethod
     def getDofIDs(self):
         return self.nodeI.getDofIDs() + self.nodeJ.getDofIDs()
+
+    # ----------------------------------------------------------------------------------------------
+    #           State Management
+    #           called by Solver
+    # ----------------------------------------------------------------------------------------------
+    @abstractmethod
+    def commit(self) -> None:
+        '''commit the state of all element components (sections, materials)'''
+        ...
+
+    @abstractmethod
+    def revert(self) -> None:
+        '''revert all element components to the last committed state'''
+        ...

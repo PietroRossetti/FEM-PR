@@ -1,3 +1,4 @@
+from __future__ import annotations
 from geometricTransformation.geometricTransformation import GeometricTransformation
 from node import Node
 from math import sqrt
@@ -15,8 +16,8 @@ class LinearTransformation(GeometricTransformation):
             self.initialize()
 
     def initialize(self):
-        xA, yA = self.nodeI.getCoord()
-        xB, yB = self.nodeJ.getCoord()
+        xA, yA = self.nodeI.getCoords()
+        xB, yB = self.nodeJ.getCoords()
 
         dx = xB - xA
         dy = yB - yA

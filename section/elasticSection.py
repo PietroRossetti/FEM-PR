@@ -16,6 +16,7 @@ class ElasticSection(Section):
         self.A = A
         self.I = I
         self.sectionDeformations = np.zeros((2,1))
+        self.sectionDeformationsP = np.zeros((2,1)) # converged section deformations
         '''
         An elastic section does not contain materials with internal state.
         Therefore, it is necessary to store at least the section deformations
@@ -48,7 +49,6 @@ class ElasticSection(Section):
             ],dtype=float)
         return k
     
-    # -----------------------------------------------------
     #       SECTION STATE DETERMINATION - end
     # -----------------------------------------------------
 
@@ -59,3 +59,13 @@ class ElasticSection(Section):
             A=self.A,
             I=self.I
         )
+
+    # ----------------------------------------------------------------------------------------------
+    #           State Management
+    #           called by Element
+    # ----------------------------------------------------------------------------------------------
+    def commit(self) -> None:
+        self.sectionDeformationsP = self.sectionDeformations.copy()
+
+    def revert(self) -> None:
+        self.sectionDeformations = self.sectionDeformationsP.copy()

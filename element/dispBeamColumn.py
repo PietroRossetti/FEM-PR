@@ -109,6 +109,18 @@ class DispBeamColumn(Element):
         Kg = T.T @ K @ T # element stiffness in global coords
         return Kg
     
+    # ----------------------------------------------------------------------------------------------
+    #           State Management
+    #           called by Solver
+    # ----------------------------------------------------------------------------------------------
+    def commit(self) -> None:
+        for section in self.sections:
+            section.commit()
+
+    def revert(self) -> None:
+        for section in self.sections:
+            section.revert()
+
 
     @staticmethod
     def getBmatrix(x:float, L:float) -> ndarray:

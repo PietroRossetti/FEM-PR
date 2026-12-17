@@ -49,5 +49,76 @@ class DispBeamColumnTests(unittest.TestCase):
         )
 
 
+class DispBeamColumnStateTests(unittest.TestCase):
+    '''commit/revert propagation Domain -> Element -> Section -> Material'''
+
+    def make_vertical_steel_beam(self):
+        model = Model()
+        model.node(1, 0.0, 0.0)
+        model.node(2, 0.0, 1.0)
+        model.material("steel01", "axial", 1.0, 100.0, 0.01)  # epsy = 0.01
+        model.material("elastic", "bending", 1.0)
+        model.section("aggregator", "sec", "axial", "bending")
+        model.beamIntegration("lobatto", "int", 3, "sec")
+        model.geomTransf("linear", "lin")
+        beam = model.element("dispBeamColumn", "ele", 1, 2, "lin", "int")
+        return model, beam
+
+    def impose_axial_displacement(self, model, beam, uy: float):
+        # vertical member: global Uy of node 2 is the local axial elongation
+        model.getNode(2).state.disp = np.array([[0.0], [uy], [0.0]])
+        beam.setElementDeformations()
+
+    def axial_force(self, beam) -> float:
+        return float(beam.getElementForces()[4, 0])
+
+    def test_commit_keeps_plastic_history(self):
+        model, beam = self.make_vertical_steel_beam()
+
+        self.impose_axial_displacement(model, beam, 0.05)  # 5 x yield strain
+        model.commit()
+        self.impose_axial_displacement(model, beam, 0.0)   # unload to zero
+
+        # after yielding and unloading the material keeps a residual stress
+        self.assertLess(self.axial_force(beam), -1e-6)
+        for section in beam.sections:
+            self.assertAlmostEqual(section.axialMaterial.state.strainP, 0.05)
+
+    def test_revert_discards_trial_state(self):
+        model, beam = self.make_vertical_steel_beam()
+
+        self.impose_axial_displacement(model, beam, 0.05)
+        model.revert()
+
+        for section in beam.sections:
+            self.assertEqual(section.axialMaterial.state.strain, 0.0)
+            self.assertEqual(section.axialMaterial.state.stress, 0.0)
+        np.testing.assert_allclose(model.getNode(2).getDisp(), np.zeros((3, 1)))
+
+        # without commit the yielding step leaves no trace
+        self.impose_axial_displacement(model, beam, 0.0)
+        self.assertAlmostEqual(self.axial_force(beam), 0.0)
+
+    def test_elastic_section_commit_and_revert(self):
+        model = Model()
+        model.node(1, 0.0, 0.0)
+        model.node(2, 1.0, 0.0)
+        model.section("elasticSection", "sec", 1.0, 10.0, 1.0)
+        model.beamIntegration("lobatto", "int", 3, "sec")
+        model.geomTransf("linear", "lin")
+        beam = model.element("dispBeamColumn", "ele", 1, 2, "lin", "int")
+
+        model.getNode(2).state.disp = np.array([[0.1], [0.0], [0.0]])
+        beam.setElementDeformations()
+        model.commit()
+        committed = beam.getElementForces().copy()
+
+        model.getNode(2).state.disp = np.array([[0.5], [0.0], [0.0]])
+        beam.setElementDeformations()
+        model.revert()
+
+        np.testing.assert_allclose(beam.getElementForces(), committed, atol=1e-12)
+
+
 if __name__ == "__main__":
     unittest.main()
